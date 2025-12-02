@@ -1,0 +1,34 @@
+<div class="post-editor">
+  <div class="post-card">
+    <h1>Создать пост</h1>
+    
+    <% if (error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <form method="POST" action="/create" enctype="multipart/form-data">
+      <div class="form-group">
+        <label for="title">Заголовок (опционально)</label>
+        <input type="text" id="title" name="title" placeholder="Название вашего поста">
+      </div>
+
+      <div class="form-group">
+        <label for="content">Содержание</label>
+        <textarea id="content" name="content" rows="8" placeholder="Напишите свой пост..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="image">Изображение</label>
+        <input type="file" id="image" name="image" accept="image/*">
+      </div>
+
+      <div class="form-group">
+        <label for="file">Файл</label>
+        <input type="file" id="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx">
+      </div>
+
+      <button type="submit" class="btn btn-primary">Опубликовать</button>
+      <a href="/" class="btn btn-secondary">Отмена</a>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,58 @@
+<div class="profile">
+  <div class="profile-card">
+    <div class="profile-header">
+      <% if (user.profilePicture) { %>
+        <img src="/uploads/<%= user.profilePicture %>" alt="Profile" class="profile-picture">
+      <% } else { %>
+        <div class="profile-picture-placeholder">
+          <span><%= user.username.charAt(0).toUpperCase() %></span>
+        </div>
+      <% } %>
+
+      <div class="profile-info">
+        <h1><%= user.firstName %> <%= user.lastName || '' %></h1>
+        <p class="username">@<%= user.username %></p>
+        <% if (user.bio) { %>
+          <p class="bio"><%= user.bio %></p>
+        <% } %>
+      </div>
+
+      <% if (currentUser && currentUser.id === user.id) { %>
+        <div class="profile-actions">
+          <a href="#" class="btn btn-primary">Редактировать профиль</a>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="profile-content">
+      <h2>Посты (<%= user.posts ? user.posts.length : 0 %>)</h2>
+
+      <% if (user.posts && user.posts.length > 0) { %>
+        <div class="posts-list">
+          <% user.posts.forEach(post => { %>
+            <div class="post-card">
+              <% if (post.title) { %>
+                <h3><a href="/post/<%= post.id %>"><%= post.title %></a></h3>
+              <% } %>
+
+              <% if (post.content) { %>
+                <p><%= post.content.substring(0, 100) %>...</p>
+              <% } %>
+
+              <% if (post.image) { %>
+                <img src="/uploads/<%= post.image %>" alt="Post image" class="post-thumbnail">
+              <% } %>
+
+              <div class="post-actions">
+                <a href="/post/<%= post.id %>" class="btn btn-link">Читать</a>
+                <span class="likes">❤️ <%= post.likes %> лайков</span>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      <% } else { %>
+        <p class="empty-state">Нет постов</p>
+      <% } %>
+    </div>
+  </div>
+</div>

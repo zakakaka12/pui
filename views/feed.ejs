@@ -1,0 +1,59 @@
+<div class="feed">
+  <div class="feed-header">
+    <h1>Лента</h1>
+    <% if (user) { %>
+      <a href="/create" class="btn btn-primary">Создать пост</a>
+    <% } %>
+  </div>
+
+  <div class="posts-list">
+    <% if (posts && posts.length > 0) { %>
+      <% posts.forEach(post => { %>
+        <div class="post-card">
+          <div class="post-header">
+            <div class="post-author">
+              <h3>
+                <a href="/auth/profile/<%= post.author.id %>">
+                  <%= post.author.firstName || post.author.username %>
+                </a>
+              </h3>
+              <p class="post-date"><%= new Date(post.createdAt).toLocaleDateString('ru-RU') %></p>
+            </div>
+          </div>
+
+          <% if (post.title) { %>
+            <h2><a href="/post/<%= post.id %>"><%= post.title %></a></h2>
+          <% } %>
+
+          <% if (post.content) { %>
+            <p class="post-content"><%= post.content.substring(0, 200) %>...</p>
+          <% } %>
+
+          <% if (post.image) { %>
+            <img src="/uploads/<%= post.image %>" alt="Post image" class="post-image">
+          <% } %>
+
+          <% if (post.file) { %>
+            <a href="/uploads/<%= post.file %>" class="btn btn-file" download>
+              📥 Скачать файл
+            </a>
+          <% } %>
+
+          <div class="post-actions">
+            <a href="/post/<%= post.id %>" class="btn btn-link">Читать далее</a>
+            <span class="likes">❤️ <%= post.likes %> лайков</span>
+            <% if (user && user.id === post.userId) { %>
+              <form method="POST" action="/post/<%= post.id %>/delete" style="display: inline;">
+                <button type="submit" class="btn btn-danger" onclick="return confirm('Удалить пост?')">Удалить</button>
+              </form>
+            <% } %>
+          </div>
+        </div>
+      <% }); %>
+    <% } else { %>
+      <div class="empty-state">
+        <p>Пока нет постов. <% if (user) { %><a href="/create">Создайте первый пост!</a><% } else { %><a href="/auth/register">Зарегистрируйтесь</a>, чтобы создавать посты.<% } %></p>
+      </div>
+    <% } %>
+  </div>
+</div>
