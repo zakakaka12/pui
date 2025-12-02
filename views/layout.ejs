@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PostSTS - Социальная сеть</title>
+  <meta name="description" content="PostSTS - Платформа для публикации контента">
+  <meta name="theme-color" content="#2563eb">
+  <title><%= typeof pageTitle !== 'undefined' ? pageTitle + ' - ' : '' %>PostSTS</title>
   <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📱</text></svg>">
 </head>
 <body>
   <nav class="navbar">
@@ -14,12 +17,12 @@
       </div>
       <div class="nav-links">
         <% if (user) { %>
-          <a href="/auth/profile/<%= user.id %>">Профиль</a>
-          <a href="/create">Создать пост</a>
-          <a href="/auth/logout">Выход</a>
+          <a href="/auth/profile/<%= user.id %>" title="Мой профиль">👤 Профиль</a>
+          <a href="/create" title="Создать пост">✏️ Пост</a>
+          <a href="/auth/logout" title="Выход из системы">🚪 Выход</a>
         <% } else { %>
-          <a href="/auth/login">Вход</a>
-          <a href="/auth/register">Регистрация</a>
+          <a href="/auth/login" title="Вход в систему">🔐 Вход</a>
+          <a href="/auth/register" title="Создать аккаунт">📝 Регистрация</a>
         <% } %>
       </div>
     </div>
@@ -31,8 +34,30 @@
 
   <footer class="footer">
     <div class="container">
-      <p>&copy; 2025 PostSTS. Все права защищены.</p>
+      <p>&copy; 2025 PostSTS — Платформа для публикации контента</p>
     </div>
   </footer>
+
+  <script>
+    // Плавное закрытие алертов
+    document.addEventListener('DOMContentLoaded', function() {
+      const alerts = document.querySelectorAll('.alert');
+      alerts.forEach(alert => {
+        setTimeout(() => {
+          if (alert.classList.contains('alert-error') || alert.classList.contains('alert-warning')) {
+            // Ошибки не закрываются автоматически
+          } else {
+            // Остальные алерты закрываются через 5 секунд
+            setTimeout(() => {
+              alert.style.opacity = '0';
+              alert.style.transform = 'translateY(-10px)';
+              alert.style.transition = 'all 0.3s ease';
+              setTimeout(() => alert.remove(), 300);
+            }, 5000);
+          }
+        }, 100);
+      });
+    });
+  </script>
 </body>
 </html>

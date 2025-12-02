@@ -1,50 +1,79 @@
 <div class="feed">
   <div class="feed-header">
-    <h1>Лента</h1>
+    <h1>🔥 Лента постов</h1>
     <% if (user) { %>
-      <a href="/create" class="btn btn-primary">Создать пост</a>
+      <a href="/create" class="btn btn-primary btn-large">+ Новый пост</a>
     <% } %>
   </div>
 
   <div class="posts-list">
     <% if (posts && posts.length > 0) { %>
-      <% posts.forEach(post => { %>
-        <div class="post-card">
+      <% posts.forEach((post, index) => { %>
+        <div class="post-card" style="animation-delay: <%= index * 0.05 %>s">
           <div class="post-header">
             <div class="post-author">
               <h3>
-                <a href="/auth/profile/<%= post.author.id %>">
+                <a href="/auth/profile/<%= post.author.id %>" title="Перейти на профиль">
                   <%= post.author.firstName || post.author.username %>
                 </a>
               </h3>
-              <p class="post-date"><%= new Date(post.createdAt).toLocaleDateString('ru-RU') %></p>
+              <p class="post-date">
+                <%= new Date(post.createdAt).toLocaleDateString('ru-RU', {
+                  year: 'numeric',
+                  month: 'short',
+                  day: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit'
+                }) %>
+              </p>
             </div>
+            <% if (user && user.id === post.userId) { %>
+              <span class="badge" style="background: #10b981; color: white; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;">Ваш пост</span>
+            <% } %>
           </div>
 
           <% if (post.title) { %>
-            <h2><a href="/post/<%= post.id %>"><%= post.title %></a></h2>
+            <h2 style="margin: 0 0 12px 0; font-size: 20px; color: var(--gray-900);">
+              <a href="/post/<%= post.id %>" style="color: inherit; text-decoration: none;">
+                <%= post.title %>
+              </a>
+            </h2>
           <% } %>
 
           <% if (post.content) { %>
-            <p class="post-content"><%= post.content.substring(0, 200) %>...</p>
+            <p class="post-content" style="max-height: 100px; overflow: hidden; text-overflow: ellipsis;">
+              <%= post.content.substring(0, 250) %><% if (post.content.length > 250) { %>...<% } %>
+            </p>
           <% } %>
 
           <% if (post.image) { %>
-            <img src="/uploads/<%= post.image %>" alt="Post image" class="post-image">
+            <div style="position: relative; overflow: hidden; border-radius: 8px; margin-bottom: 16px; background: var(--gray-100); max-height: 300px;">
+              <img src="/uploads/<%= post.image %>" alt="Post image" class="post-image" style="width: 100%; height: auto; display: block;">
+            </div>
           <% } %>
 
           <% if (post.file) { %>
-            <a href="/uploads/<%= post.file %>" class="btn btn-file" download>
-              📥 Скачать файл
-            </a>
+            <div class="post-file">
+              <a href="/uploads/<%= post.file %>" class="btn btn-file" download title="Скачать файл">
+                📥 Скачать документ
+              </a>
+            </div>
           <% } %>
 
           <div class="post-actions">
-            <a href="/post/<%= post.id %>" class="btn btn-link">Читать далее</a>
-            <span class="likes">❤️ <%= post.likes %> лайков</span>
+            <a href="/post/<%= post.id %>" class="btn btn-link" title="Читать полностью">📖 Читать</a>
+            
+            <% if (user) { %>
+              <button type="button" class="btn btn-like" onclick="likePost(<%= post.id %>)" title="Добавить лайк" style="position: relative; z-index: 1;">
+                ❤️ <%= post.likes %>
+              </button>
+            <% } else { %>
+              <span class="likes">❤️ <%= post.likes %></span>
+            <% } %>
+            
             <% if (user && user.id === post.userId) { %>
-              <form method="POST" action="/post/<%= post.id %>/delete" style="display: inline;">
-                <button type="submit" class="btn btn-danger" onclick="return confirm('Удалить пост?')">Удалить</button>
+              <form method="POST" action="/post/<%= post.id %>/delete" style="display: inline;" onsubmit="return confirm('Вы уверены? Это действие нельзя отменить.');">
+                <button type="submit" class="btn" style="background: var(--danger); color: white; padding: 10px 16px; border-radius: 6px;">🗑️ Удалить</button>
               </form>
             <% } %>
           </div>
@@ -52,8 +81,40 @@
       <% }); %>
     <% } else { %>
       <div class="empty-state">
-        <p>Пока нет постов. <% if (user) { %><a href="/create">Создайте первый пост!</a><% } else { %><a href="/auth/register">Зарегистрируйтесь</a>, чтобы создавать посты.<% } %></p>
+        <p style="font-size: 16px; margin-bottom: 16px;">📭 Пока постов нет</p>
+        <% if (user) { %>
+          <p>Станьте первым! <a href="/create">Создайте свой пост →</a></p>
+        <% } else { %>
+          <p><a href="/auth/register">Зарегистрируйтесь</a>, чтобы начать публиковать контент</p>
+        <% } %>
       </div>
     <% } %>
   </div>
 </div>
+
+<script>
+  function likePost(postId) {
+    const btn = event.target.closest('button');
+    btn.disabled = true;
+    btn.style.opacity = '0.6';
+    
+    fetch(`/post/${postId}/like`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.likes) {
+        location.reload();
+      }
+    })
+    .catch(err => {
+      console.error('Ошибка:', err);
+      btn.disabled = false;
+      btn.style.opacity = '1';
+      alert('Ошибка при добавлении лайка');
+    });
+  }
+</script>

@@ -1,80 +1,125 @@
-<div class="post-view">
-  <div class="post-card post-full">
-    <div class="post-header">
+<div class="post-view" style="max-width: 800px; margin: 0 auto; padding: 24px;">
+  <a href="/" class="btn" style="background: var(--gray-200); color: var(--gray-900); margin-bottom: 20px; display: inline-block;">↶ Вернуться</a>
+
+  <div class="post-card post-full" style="background: white; border-radius: 12px; padding: 32px; box-shadow: 0 2px 12px rgba(0,0,0,0.05); margin-bottom: 24px;">
+    
+    <div class="post-header" style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--gray-200);">
       <div class="post-author">
-        <h1>
-          <a href="/auth/profile/<%= post.author.id %>">
-            <%= post.author.firstName || post.author.username %>
+        <h2 style="margin: 0 0 8px 0; font-size: 18px;">
+          <a href="/auth/profile/<%= post.author.id %>" style="color: var(--primary); text-decoration: none;">
+            👤 <%= post.author.firstName || post.author.username %>
           </a>
-        </h1>
-        <p class="post-date"><%= new Date(post.createdAt).toLocaleDateString('ru-RU', {
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit'
-        }) %></p>
+        </h2>
+        <p style="margin: 0; color: var(--gray-600); font-size: 14px;">
+          <%= new Date(post.createdAt).toLocaleDateString('ru-RU', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          }) %>
+        </p>
       </div>
 
       <% if (user && user.id === post.userId) { %>
-        <div class="post-menu">
-          <a href="#" class="btn btn-small">Редактировать</a>
-          <form method="POST" action="/post/<%= post.id %>/delete" style="display: inline;">
-            <button type="submit" class="btn btn-danger-small" onclick="return confirm('Удалить пост?')">Удалить</button>
+        <div class="post-menu" style="display: flex; gap: 8px;">
+          <button onclick="document.getElementById('edit-modal').style.display='block'" class="btn" style="background: var(--warning); color: white; padding: 8px 16px; border-radius: 6px; font-size: 12px;">✏️ Редактировать</button>
+          <form method="POST" action="/post/<%= post.id %>/delete" style="display: inline;" onsubmit="return confirm('Удалить пост? Это действие нельзя отменить.');">
+            <button type="submit" class="btn" style="background: var(--danger); color: white; padding: 8px 16px; border-radius: 6px; font-size: 12px;">🗑️ Удалить</button>
           </form>
         </div>
       <% } %>
     </div>
 
     <% if (post.title) { %>
-      <h2><%= post.title %></h2>
+      <h1 style="margin: 0 0 16px 0; font-size: 32px; line-height: 1.2;">
+        <%= post.title %>
+      </h1>
     <% } %>
 
     <% if (post.content) { %>
-      <div class="post-content-full">
+      <div class="post-content-full" style="color: var(--gray-800); font-size: 16px; line-height: 1.8; margin: 20px 0; white-space: pre-wrap; word-wrap: break-word;">
         <%= post.content %>
       </div>
     <% } %>
 
     <% if (post.image) { %>
-      <img src="/uploads/<%= post.image %>" alt="Post image" class="post-image-full">
-    <% } %>
-
-    <% if (post.file) { %>
-      <div class="post-file">
-        <a href="/uploads/<%= post.file %>" class="btn btn-file-large" download>
-          📥 Скачать файл (<%=  post.fileType %>)
-        </a>
+      <div style="margin: 24px 0; border-radius: 8px; overflow: hidden; background: var(--gray-100);">
+        <img src="/uploads/<%= post.image %>" alt="Post image" style="width: 100%; height: auto; display: block; max-height: 500px; object-fit: cover;">
       </div>
     <% } %>
 
-    <div class="post-footer">
+    <% if (post.file) { %>
+      <div style="background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: white; padding: 20px; border-radius: 8px; margin: 24px 0; display: flex; align-items: center; gap: 16px;">
+        <div style="font-size: 32px;">📄</div>
+        <div>
+          <p style="margin: 0 0 8px 0; font-size: 14px; opacity: 0.9;">Доступен файл для скачивания</p>
+          <p style="margin: 0; font-weight: 600;">
+            <%= post.file %>
+          </p>
+        </div>
+        <a href="/uploads/<%= post.file %>" class="btn" style="background: white; color: var(--primary); margin-left: auto; font-weight: 600; padding: 10px 20px; border-radius: 6px; text-decoration: none; display: inline-block;">↓ Скачать</a>
+      </div>
+    <% } %>
+
+    <div class="post-stats" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 24px 0; padding: 16px; background: var(--gray-50); border-radius: 8px;">
+      <div style="text-align: center;">
+        <p style="font-size: 20px; font-weight: 700; margin: 0; color: var(--primary);">
+          ❤️ <%= post.likes %>
+        </p>
+        <p style="font-size: 12px; color: var(--gray-600); margin: 4px 0 0 0; text-transform: uppercase;">Лайки</p>
+      </div>
+      <div style="text-align: center;">
+        <p style="font-size: 20px; font-weight: 700; margin: 0; color: var(--secondary);">
+          👁️ Просмотры
+        </p>
+        <p style="font-size: 12px; color: var(--gray-600); margin: 4px 0 0 0; text-transform: uppercase;">В разработке</p>
+      </div>
+    </div>
+
+    <div class="post-footer" style="display: flex; gap: 12px; border-top: 1px solid var(--gray-200); padding-top: 20px;">
       <% if (user) { %>
-        <form method="POST" action="/post/<%= post.id %>/like" style="display: inline;">
-          <button type="button" class="btn btn-like" onclick="likePost(<%= post.id %>)">
-            ❤️ <%= post.likes %> лайков
-          </button>
-        </form>
+        <button type="button" class="btn btn-primary" onclick="likePost(<%= post.id %>)" style="flex: 1; padding: 12px; font-weight: 600;">
+          ❤️ Мне нравится
+        </button>
       <% } else { %>
-        <span class="likes">❤️ <%= post.likes %> лайков</span>
+        <a href="/auth/register" class="btn btn-primary" style="flex: 1; text-align: center; padding: 12px; font-weight: 600; text-decoration: none;">
+          👤 Войти чтобы поставить лайк
+        </a>
       <% } %>
     </div>
   </div>
 
-  <a href="/" class="btn btn-secondary">Вернуться на ленту</a>
+  <div style="background: var(--gray-50); padding: 24px; border-radius: 8px; text-align: center;">
+    <p style="margin: 0; color: var(--gray-600);">
+      🔖 Поделитесь этим постом с друзьями!
+    </p>
+  </div>
 </div>
 
 <script>
   function likePost(postId) {
+    const btn = event.target;
+    btn.disabled = true;
+    btn.style.opacity = '0.6';
+    
     fetch(`/post/${postId}/like`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       }
-    }).then(res => res.json()).then(data => {
-      if (data.likes) {
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.likes !== undefined) {
         location.reload();
       }
+    })
+    .catch(err => {
+      console.error('Ошибка:', err);
+      btn.disabled = false;
+      btn.style.opacity = '1';
+      alert('Ошибка при добавлении лайка');
     });
   }
 </script>
